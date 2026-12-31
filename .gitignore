@@ -150,3 +150,6 @@ scopes.txt
 body.json
 old.json
 *.tmp
+
+# curl scratch
+testcdn.json
