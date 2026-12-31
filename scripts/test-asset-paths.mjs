@@ -67,8 +67,13 @@ console.log('\n== deploy script produces absolute urls ==');
 {
   const script = read('scripts/write-manifest.mjs');
   check('write-manifest exists and takes a base', /process\.argv\[2\]/.test(script));
-  check('write-manifest writes to dist', /dist',\s*'manifest\.json'/.test(script)
-    || /'dist',\s*'manifest\.json'/.test(script));
+  check('write-manifest writes into dist', /const DIST = path\.join\(ROOT, 'dist'\)/.test(script)
+    || /'dist'\)/.test(script));
+  // A per-release URL defeats GitHub Pages' 10-minute cache, which otherwise
+  // makes a fresh deploy look like it never happened.
+  check('write-manifest also emits a versioned manifest',
+    /manifest-v\$\{version\}/.test(script),
+    '(without this, CDN caching hides new deploys)');
 }
 
 console.log(failures === 0 ? '\nAsset paths are deployment-safe.' : `\n${failures} check(s) failed.`);
