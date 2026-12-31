@@ -82,7 +82,7 @@ console.log('\n== bug 4: pinning does not disable random art for the next monste
     /variantMode === 'pinned'[\s\S]{0,120}lastUnpinnedMode/.test(popover));
 
   check('grid ignores mode when deciding to show alternates',
-    /artOptions\(variantIndex,\s*monster\.name,\s*canonicalOf\(monster\),\s*showVariety\)/.test(popover),
+    /artOptions\(variantIndex,\s*monster\.name,\s*canonicalOf\(monster\),\s*showVariety/.test(popover),
     '(hiding alternates in default mode makes the header lie)');
 }
 

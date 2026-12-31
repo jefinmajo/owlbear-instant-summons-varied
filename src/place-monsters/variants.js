@@ -1,3 +1,5 @@
+import { traitsOf, matchesFilter } from './traits.js';
+
 // Decides which piece of token art to use for a given monster.
 //
 // The variant index (public/token-variants.json) is built by
@@ -30,8 +32,7 @@ function assetUrl(file) {
   return `/${file}`;
 }
 
-const VARIANTS_URL = () => assetUrl('token-variants.json');
-const TMT_BASE = 'https://raw.githubusercontent.com/IsThisMyRealName/too-many-tokens-dnd/main';
+const VARIANTS_URL = () => assetUrl('token-variants.json');const TMT_BASE = 'https://raw.githubusercontent.com/IsThisMyRealName/too-many-tokens-dnd/main';
 
 // How many tokens of the same creature we remember per scene, so that summoning
 // three guards gives three different guards.
@@ -67,7 +68,15 @@ export function varietyOptions(index, name) {
   if (!Array.isArray(families)) return [];
   const options = [];
 
-  const push = tokenName => options.push({ source: 'TMT', name: tokenName, folder: name });
+  const push = (tokenName, prefix) => {
+    options.push({
+      source: 'TMT',
+      name: tokenName,
+      folder: name,
+      // Parsed once here rather than per render, since the prefix encodes it.
+      traits: traitsOf(prefix),
+    });
+  };
 
   for (const family of families) {
     if (!Array.isArray(family) || family.length < 2) continue;
@@ -76,13 +85,13 @@ export function varietyOptions(index, name) {
 
     if (Array.isArray(indices)) {
       for (const i of indices) {
-        if (Number.isFinite(i)) push(`${prefix} (${i})`);
+        if (Number.isFinite(i)) push(`${prefix} (${i})`, prefix);
       }
     } else if (indices === 0) {
       // Single file with no numeric suffix.
-      push(prefix);
+      push(prefix, prefix);
     } else if (Number.isFinite(indices) && indices > 0) {
-      for (let i = 1; i <= indices; i++) push(`${prefix} (${i})`);
+      for (let i = 1; i <= indices; i++) push(`${prefix} (${i})`, prefix);
     }
   }
 
@@ -111,21 +120,34 @@ export function hasVariety(index, name) {
 // starting with the canonical token.
 //
 // includeVariety pulls in the (large) alternate-interpretation pool.
-export function artOptions(index, name, canonical, includeVariety = false) {
+export function artOptions(index, name, canonical, includeVariety = false, filter = null) {
   const options = [];
   const seen = new Set();
 
-  const add = (source, tokenName, folder) => {
+  const add = (source, tokenName, folder, traits) => {
     const key = `${source}/${tokenName}`;
     if (seen.has(key)) return;
     seen.add(key);
-    options.push(folder ? { source, name: tokenName, folder } : { source, name: tokenName });
+    const option = folder ? { source, name: tokenName, folder } : { source, name: tokenName };
+    if (traits) option.traits = traits;
+    options.push(option);
   };
 
+  // The canonical token is always included: it is the monster's own art, not a
+  // race/gender variant, so a filter must not hide it.
   add(canonical.source, canonical.name);
-  for (const entry of variantsFor(index, name)) add(entry.source, entry.name);
+
+  for (const entry of variantsFor(index, name)) {
+    add(entry.source, entry.name);
+  }
+
   if (includeVariety) {
-    for (const entry of varietyOptions(index, name)) add(entry.source, entry.name, entry.folder);
+    for (const entry of varietyOptions(index, name)) {
+      // Official reprints and the canonical token are never filtered; only the
+      // race/gender-bearing alternates are.
+      if (filter && !matchesFilter(entry.traits, filter)) continue;
+      add(entry.source, entry.name, entry.folder, entry.traits);
+    }
   }
 
   return options;

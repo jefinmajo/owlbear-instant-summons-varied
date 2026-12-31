@@ -23,6 +23,11 @@ export function loadVariantIndex() {
 
 const modPath = path.join(ROOT, '.cache', 'variants.test.mjs');
 fs.mkdirSync(path.dirname(modPath), { recursive: true });
+// The module imports its sibling traits.js, so copy that alongside it.
+fs.copyFileSync(
+  path.join(ROOT, 'src/place-monsters/traits.js'),
+  path.join(ROOT, '.cache', 'traits.js')
+);
 fs.writeFileSync(modPath, patched);
 
 globalThis.__INDEX__ = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/token-variants.json'), 'utf8'));

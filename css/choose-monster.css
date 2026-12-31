@@ -242,6 +242,67 @@ input::placeholder {
     color: rgba(245, 245, 245, 0.45);
 }
 
+.trait-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.trait-filters[hidden] {
+    display: none;
+}
+
+.trait-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.trait-label {
+    flex: none;
+    width: 46px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(245, 245, 245, 0.4);
+    padding-top: 4px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+
+.chip {
+    font: inherit;
+    font-size: 11px;
+    padding: 3px 9px;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(245, 245, 245, 0.72);
+    white-space: nowrap;
+}
+
+.chip:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+}
+
+.chip.active {
+    background: #4a90d9;
+    border-color: #6aa9e8;
+    color: #fff;
+    font-weight: bold;
+}
+
 .show-more {
     font: inherit;
     font-size: 11px;

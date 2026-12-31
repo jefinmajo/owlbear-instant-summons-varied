@@ -5,10 +5,12 @@ import {
   loadVariantIndex,
   artOptions,
   varietyCount,
+  varietyOptions,
   bookName,
   VariantPicker,
   MODES
 } from '/src/place-monsters/variants.js';
+import { availableTraits } from '/src/place-monsters/traits.js';
 import { canonicalImageUrl } from '/src/place-monsters/monster.js';
 
 const ID = 'dev.pages.instant-summons';
@@ -45,6 +47,8 @@ let renderLimit = PAGE_SIZE;
 let lastUnpinnedMode = 'random';
 // The sticky token chosen by the map, mirrored from tool metadata.
 let sharedSticky = null;
+// Persisted race/gender filter, mirrored from tool metadata.
+let traitFilter = { race: null, gender: null };
 
 function popoverSetToListHeight(listOffsetHeight, inputFieldOffsetHeight, windowOuterHeight) {
   const emptyHeight = inputFieldOffsetHeight + 15;
@@ -91,7 +95,67 @@ function optionsFor(monster) {
   // The grid shows whatever the toggle says, regardless of mode. Hiding
   // alternates in "Same art" mode made the header claim tokens were available
   // while the grid showed only one tile.
-  return artOptions(variantIndex, monster.name, canonicalOf(monster), showVariety);
+  const filter = (traitFilter.race || traitFilter.gender) ? traitFilter : null;
+  return artOptions(variantIndex, monster.name, canonicalOf(monster), showVariety, filter);
+}
+
+// Renders the race/gender chips, showing only values that exist for this
+// monster so every option leads somewhere.
+function renderTraitFilters() {
+  const container = document.getElementById('traitFilters');
+  const raceChips = document.getElementById('raceChips');
+  const genderChips = document.getElementById('genderChips');
+  if (!container || !raceChips || !genderChips) return;
+
+  if (!currentMonster || !showVariety) {
+    container.hidden = true;
+    return;
+  }
+
+  const all = varietyOptions(variantIndex, currentMonster.name);
+  const { races, genders } = availableTraits(all);
+
+  if (races.length === 0 && genders.length === 0) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+
+  const buildChips = (host, values, selected, onPick) => {
+    host.replaceChildren();
+
+    const any = document.createElement('button');
+    any.type = 'button';
+    any.className = 'chip';
+    if (!selected) any.classList.add('active');
+    any.textContent = 'Any';
+    any.setAttribute('aria-pressed', selected ? 'false' : 'true');
+    any.addEventListener('click', () => onPick(null));
+    host.appendChild(any);
+
+    for (const value of values) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      const isActive = selected === value;
+      if (isActive) chip.classList.add('active');
+      chip.textContent = value;
+      chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      chip.addEventListener('click', () => onPick(isActive ? null : value));
+      host.appendChild(chip);
+    }
+  };
+
+  buildChips(raceChips, races, traitFilter.race, value => onTraitClick('race', value));
+  buildChips(genderChips, genders, traitFilter.gender, value => onTraitClick('gender', value));
+}
+
+async function onTraitClick(field, value) {
+  traitFilter = { ...traitFilter, [field]: value };
+  renderLimit = PAGE_SIZE;
+  await writeMetadata({ traitFilter: { ...traitFilter } });
+  renderTraitFilters();
+  renderDetails();
 }
 
 function renderModeButtons(mode) {
@@ -129,6 +193,7 @@ async function onVarietyToggle(checked) {
   renderLimit = PAGE_SIZE;
   await writeMetadata({ useVariety: checked });
   renderVarietyToggle();
+  renderTraitFilters();
   renderDetails();
 }
 
@@ -176,6 +241,11 @@ function renderArtGrid() {
   const varietyTotal = varietyCount(variantIndex, currentMonster.name);
   const options = optionsFor(currentMonster);
 
+  // How many alternates survive the current filter. Reported in the header so
+  // the count matches what the grid actually shows.
+  const filteredAlternates = options.filter(o => o.source === 'TMT').length;
+  const filterActive = Boolean(traitFilter.race || traitFilter.gender);
+
   const preview = pinnedKey
     ? options.find(o => keyOf(o) === pinnedKey)
     : sharedPreview(options);
@@ -190,7 +260,13 @@ function renderArtGrid() {
   } else {
     label.textContent = `${officialCount} official`;
     if (varietyTotal > 0) {
-      label.textContent += showVariety ? ` · ${varietyTotal} alternates` : ` · ${varietyTotal} hidden`;
+      if (!showVariety) {
+        label.textContent += ` · ${varietyTotal} hidden`;
+      } else if (filterActive) {
+        label.textContent += ` · ${filteredAlternates} of ${varietyTotal} alternates`;
+      } else {
+        label.textContent += ` · ${varietyTotal} alternates`;
+      }
     }
   }
   header.appendChild(label);
@@ -295,6 +371,7 @@ function renderDetails() {
 
   renderModeButtons(currentMonster.mode || 'random');
   renderVarietyToggle();
+  renderTraitFilters();
   renderArtGrid();
 }
 
@@ -403,6 +480,10 @@ OBR.onReady(async () => {
       ? `${metadata.pinnedArt.source}/${metadata.pinnedArt.name}`
       : null;
     sharedSticky = metadata.stickyArt || null;
+    traitFilter = {
+      race: (metadata.traitFilter && metadata.traitFilter.race) || null,
+      gender: (metadata.traitFilter && metadata.traitFilter.gender) || null
+    };
     if (metadata.variantMode && metadata.variantMode !== 'pinned') {
       lastUnpinnedMode = metadata.variantMode;
     }

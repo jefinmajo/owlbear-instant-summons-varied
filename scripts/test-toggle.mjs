@@ -43,7 +43,7 @@ console.log('\n== toggle actually gates the pool ==');
   // require mode !== 'default', which made the header advertise alternates
   // that the grid then refused to show.
   check('popover passes showVariety into artOptions',
-    /artOptions\(variantIndex,\s*monster\.name,\s*canonicalOf\(monster\),\s*showVariety\)/.test(popover));
+    /artOptions\(variantIndex,\s*monster\.name,\s*canonicalOf\(monster\),\s*showVariety/.test(popover));
 
   // The placement path must not enumerate variety in default mode either.
   check('placement skips variety in default mode',

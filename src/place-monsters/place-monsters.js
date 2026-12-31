@@ -59,6 +59,13 @@ function includeVariety(metadata) {
   return metadata.useVariety !== false;
 }
 
+// Reads the persisted race/gender filter, or null when nothing is filtered.
+function traitFilter(metadata) {
+  const f = metadata.traitFilter;
+  if (!f || (!f.race && !f.gender)) return null;
+  return { race: f.race || null, gender: f.gender || null };
+}
+
 // Resolves the art to use for the monster currently in the tool metadata.
 // Returns { monster, option } or null when nothing is selected.
 //
@@ -94,7 +101,7 @@ export async function resolveCurrentMonster() {
   const wantsVariety = includeVariety(metadata) && varietyCount(index, metadata.name) > 0;
   const useVariety = wantsVariety && mode !== 'default';
 
-  const options = artOptions(index, metadata.name, canonical, useVariety);
+  const options = artOptions(index, metadata.name, canonical, useVariety, traitFilter(metadata));
 
   // Sticky is shared through metadata so the popover and the map agree on which
   // token "random once" actually chose.
@@ -110,7 +117,15 @@ export async function resolveCurrentMonster() {
     }
   }
 
-  const option = picker.pick(mode, metadata.name, options);
+  // A filter can legitimately exclude every alternate, leaving only the
+  // canonical token. Prefer the unfiltered pool over having nothing to summon.
+  let pool = options;
+  if (pool.length === 1 && useVariety) {
+    const unfiltered = artOptions(index, metadata.name, canonical, useVariety, null);
+    if (unfiltered.length > 1) pool = unfiltered;
+  }
+
+  const option = picker.pick(mode, metadata.name, pool);
 
   // Record the first sticky choice so the popover can show it.
   if (mode === 'sticky' && !metadata.stickyArt) {
