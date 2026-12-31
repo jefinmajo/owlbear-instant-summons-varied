@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" crossorigin src="./assets/selector-C_Oy9K3s.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/monster-CPrk50I_.js">
+  <link rel="stylesheet" crossorigin href="./assets/selector-DGHPTJ59.css">
+</head>
+
+<body>
+  <div class="summons">
+    <div class="autocomplete">
+      <input id="monsterInputField" type="text" name="monsterInput" placeholder="Search Monsters" autocomplete="off"
+        autocorrect="off" autocapitalize="none" spellcheck="false">
+      <div id="monsterInputAutocomplete" class="autocomplete-items"></div>
+    </div>
+
+    <div id="monsterDetails" class="monster-details" hidden>
+      <div class="details-header">
+        <div class="details-titles">
+          <div id="monsterTitle" class="monster-title"></div>
+          <div id="monsterSubtitle" class="monster-subtitle"></div>
+        </div>
+        <div id="monsterMode" class="mode-badge"></div>
+      </div>
+
+      <div class="mode-row" role="group" aria-label="Token art mode">
+        <button type="button" class="mode-button" data-mode="random">Random each</button>
+        <button type="button" class="mode-button" data-mode="sticky">Random once</button>
+        <button type="button" class="mode-button" data-mode="default">Same art</button>
+      </div>
+
+      <div id="modeHint" class="mode-hint"></div>
+
+      <label class="variety-row" for="varietyToggle">
+        <input type="checkbox" id="varietyToggle" class="variety-check" />
+        <span class="variety-text">
+          <span class="variety-title">Include alternate art</span>
+          <span id="varietyNote" class="variety-note"></span>
+        </span>
+      </label>
+
+      <div id="traitFilters" class="trait-filters" hidden>
+        <div class="trait-row">
+          <span class="trait-label">Race</span>
+          <div id="raceChips" class="chips" role="group" aria-label="Filter by race"></div>
+        </div>
+        <div class="trait-row">
+          <span class="trait-label">Gender</span>
+          <div id="genderChips" class="chips" role="group" aria-label="Filter by gender"></div>
+        </div>
+      </div>
+
+      <div id="artGrid" class="art-grid"></div>
+    </div>
+  </div>
+
+</body>
+
+</html>
