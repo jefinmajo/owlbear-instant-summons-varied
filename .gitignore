@@ -145,3 +145,8 @@ authuser.json
 repo_body.json
 pages_body.json
 scopes.txt
+
+# scratch curl output
+body.json
+old.json
+*.tmp
