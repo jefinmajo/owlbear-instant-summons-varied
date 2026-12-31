@@ -129,3 +129,19 @@ yarn.lock
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+# generated / local only
+.cache/
+_shots/
+_sheet.png
+_shot_*.png
+preview_check.html
+pm.js
+lint.json
+
+
+# scratch API responses
+*_resp.json
+authuser.json
+repo_body.json
+pages_body.json
+scopes.txt

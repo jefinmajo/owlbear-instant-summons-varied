@@ -64,7 +64,7 @@ export default class Trie {
     // finds all the completed strings within the Trie which match prefix
     let prefixEndPointers = node.endPointersUnderNode();
     let prefixMatches = prefixEndPointers.map((endPointer) => this.optionsList[endPointer]);
-    prefixMatches.sort()
+    prefixMatches.sort();
 
     return prefixMatches;
   }

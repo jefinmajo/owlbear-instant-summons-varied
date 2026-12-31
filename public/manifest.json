@@ -1,9 +1,10 @@
 {
-  "name": "Instant Summons",
-  "version": "1.0.0",
+  "name": "Varied Summons",
+  "version": "1.1.0",
   "manifest_version": 1,
-  "author": "Christian Doucette",
-  "background_url": "/index.html",
-  "icon": "/instant-summons-logo.png",
-  "description": "Instantly summon (upload) DnD 5e monster tokens onto your battlemap"
+  "author": "Christian Doucette (fork)",
+  "homepage_url": "https://github.com/jefinmajo/owlbear-varied-summons",
+  "background_url": "index.html",
+  "icon": "instant-summons-logo.png",
+  "description": "Instantly summon DnD 5e monster tokens, with alternate art for the same stat block"
 }
