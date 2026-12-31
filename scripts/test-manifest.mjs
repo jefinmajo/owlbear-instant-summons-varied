@@ -56,6 +56,25 @@ console.log('\n== unknown fields ==');
 const unknown = Object.keys(manifest).filter(k => !ALLOWED.has(k));
 check('no unknown fields', unknown.length === 0, `(${unknown.join(', ')})`);
 
+console.log('\n== version ==');
+{
+  // Owlbear caches an extension per manifest version. If the version is not
+  // bumped, users keep getting the previously cached bundle no matter what is
+  // deployed - which looks exactly like "the new features are missing".
+  const version = manifest.version;
+  check('version is present and within 16 chars',
+    typeof version === 'string' && version.length > 0 && version.length <= 16,
+    `(${version})`);
+  check('version looks like semver', /^\d+\.\d+\.\d+$/.test(version || ''),
+    `(${version}) - bump this on every deploy or Owlbear serves the cached build`);
+
+  // Cross-check against the package version so the two cannot drift.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  check('manifest version matches package.json',
+    pkg.version === version,
+    `(package.json ${pkg.version} vs manifest ${version})`);
+}
+
 console.log('\n== assets referenced exist ==');
 // icon lives in public/; background_url points at a Vite entry page at the
 // project root. Check both locations.
