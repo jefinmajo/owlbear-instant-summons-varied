@@ -1,71 +1,80 @@
 # Deploying Varied Summons
 
-The repo is committed locally but has no remote yet, because this machine has no
-GitHub credentials configured. Two steps: push the code, then host the built
-extension so Owlbear can load it.
+This repo is a GitHub fork of
+[Instant Summons](https://github.com/christian-doucette/owlbear-instant-summons),
+so the fork relationship already exists. Pushing to `main` updates the fork;
+deploying is a separate step because Owlbear loads the built `dist/` folder, not
+the source.
 
-## 1. Push to GitHub
-
-Create an empty repo at https://github.com/new named `owlbear-varied-summons`
-(do **not** initialise it with a README, the commit already exists).
-
-Then, from this folder:
+## Current deployment
 
 ```
-git remote add origin https://github.com/<your-username>/owlbear-varied-summons.git
-git branch -M main
-git push -u origin main
+https://jefinmajo.github.io/owlbear-instant-summons-varied/manifest.json
 ```
 
-If you have the GitHub CLI instead:
+Served from the `gh-pages` branch of this repo.
 
-```
-gh repo create owlbear-varied-summons --public --source=. --push
-```
+## Deploying an update
 
-## 2. Host the extension
-
-Owlbear loads the extension from a URL, not from GitHub directly. The `dist/`
-folder is the deployable artifact.
-
-### Cloudflare Pages (what the original uses, free)
+The manifest needs fully qualified asset URLs, which are generated at build time
+rather than committed:
 
 ```
 npm run build
-npx wrangler pages deploy dist --project-name varied-summons
+node scripts/write-manifest.mjs https://jefinmajo.github.io/owlbear-instant-summons-varied
+node scripts/check-deploy.mjs https://jefinmajo.github.io/owlbear-instant-summons-varied
 ```
 
-Wrangler prints something like `https://abc123.varied-summons.pages.dev`.
-
-### GitHub Pages (free, but needs a branch)
+Then publish `dist/` to `gh-pages`:
 
 ```
-npm run build
 git subtree push --prefix dist origin gh-pages
 ```
 
-Then in repo Settings → Pages, set the source to the `gh-pages` branch.
+`dist/` is gitignored, so if `subtree` complains, publish it from a temp clone
+instead:
 
-## 3. Add it to Owlbear
+```bash
+cp -r dist /tmp/deploy && cd /tmp/deploy
+git init && git checkout -b gh-pages
+git add -A && git commit -m "Deploy"
+git remote add origin https://github.com/jefinmajo/owlbear-instant-summons-varied.git
+git push -f origin gh-pages
+```
 
-Copy the manifest URL — it is your deployment URL plus `/manifest.json`:
+Pages rebuilds automatically (about a minute).
+
+## Hosting it somewhere else
+
+Any static host works. Cloudflare Pages is a good alternative:
 
 ```
-https://<your-deployment>/manifest.json
+npm run build
+node scripts/write-manifest.mjs https://<your-base>
+npx wrangler pages deploy dist --project-name varied-summons
 ```
 
-In Owlbear Rodeo: **Settings → Extensions → Add Custom Extension**, paste that
-link. You must be the GM. Existing rooms need the extension enabled too
-(**Room settings → Extensions**).
+## Adding it to Owlbear
+
+Copy your manifest URL and paste it into Owlbear Rodeo under **Settings →
+Extensions → Add Custom Extension**. You must be the GM.
+
+Rooms you already created also need it enabled under **Room settings →
+Extensions**.
 
 ## Verifying a deployment
 
-The manifest and all assets must be reachable over HTTPS:
+`scripts/check-deploy.mjs <base>` HEAD-checks every asset and flags
+root-absolute paths. That class of bug fails quietly: the manifest loads, but the
+background page never registers its tool, so the extension appears installed with
+no sidebar icon.
+
+You can also spot-check by hand:
 
 ```
-curl -s https://<your-deployment>/manifest.json
-curl -s -o /dev/null -w "%{http_code}\n" https://<your-deployment>/token-variants.json
+curl -s https://<base>/manifest.json
+curl -s -o /dev/null -w "%{http_code}\n" https://<base>/token-variants.json
 ```
 
 Both should return 200. `token-variants.json` is ~122 KB (19 KB gzipped), so
-enable compression on the host — Cloudflare and GitHub Pages both do by default.
+compression should be on — Cloudflare and GitHub Pages both enable it by default.

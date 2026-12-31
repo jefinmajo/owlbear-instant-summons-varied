@@ -120,7 +120,7 @@ Paste this into Owlbear Rodeo under **Settings → Extensions → Add Custom
 Extension**:
 
 ```
-https://jefinmajo.github.io/owlbear-varied-summons/manifest.json
+https://jefinmajo.github.io/owlbear-instant-summons-varied/manifest.json
 ```
 
 The extension is GM-only, matching the original (the monster list is a spoiler).

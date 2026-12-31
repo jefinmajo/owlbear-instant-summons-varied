@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9455;
-const URL_BASE = process.argv[2] || 'https://jefinmajo.github.io/owlbear-varied-summons';
+const URL_BASE = process.argv[2] || 'https://jefinmajo.github.io/owlbear-instant-summons-varied';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
@@ -126,7 +126,7 @@ const check = (label, cond, detail = '') => {
 
 console.log('');
 check('page loaded from the subpath',
-  (result.baseURI || '').includes('/owlbear-varied-summons/'), `(${result.baseURI})`);
+  (result.baseURI || '').includes('/owlbear-instant-summons-varied/'), `(${result.baseURI})`);
 check('token-variants.json resolves relative to the page', result.variantsOk === true);
 check('token-variants.json parsed', (result.variantMonsters || 0) > 500, `(${result.variantMonsters})`);
 check('monster-data.json resolves relative to the page', result.monsterDataOk === true);
