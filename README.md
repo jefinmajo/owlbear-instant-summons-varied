@@ -121,12 +121,17 @@ Extension**:
 https://jefinmajo.github.io/owlbear-instant-summons-varied/manifest.json
 ```
 
+This URL always serves the current version. One caveat worth knowing: GitHub
+Pages sends `Cache-Control: max-age=600` on every file and does not allow
+overriding it, so for up to ten minutes after a deploy you may still get the
+previous build. Re-adding the extension later picks it up; there is no
+version-specific URL to hunt for.
+
 The extension is GM-only, matching the original (the monster list is a spoiler).
 Rooms you already created also need it enabled under **Room settings →
 Extensions**.
 
-That URL is the live GitHub Pages deployment. To host your own, see
-[DEPLOY.md](DEPLOY.md).
+To host your own, see [DEPLOY.md](DEPLOY.md).
 
 ## Deploying
 

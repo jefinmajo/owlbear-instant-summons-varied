@@ -1,17 +1,14 @@
-// Writes dist/manifest.json with fully qualified asset URLs, plus a versioned
-// copy that bypasses CDN caching.
+// Writes dist/manifest.json with fully qualified asset URLs.
 //
-// GitHub Pages serves everything with `Cache-Control: max-age=600`, and Owlbear
-// honours it. That means a freshly deployed manifest can keep reporting the old
-// version for up to ten minutes, which looks exactly like a failed deploy.
+// Note on caching: GitHub Pages serves every file with a fixed
+// `Cache-Control: max-age=600` and does not allow overriding it (no `_headers`
+// support). So after a deploy, clients can serve a stale manifest for up to ten
+// minutes. There is no static-file workaround; it self-heals.
 //
-// Two mitigations, both written here:
-//   dist/manifest.json          - the stable URL (still subject to the 10 min cache)
-//   dist/manifest-v<version>.json - a unique URL per release, so the CDN has
-//                                 never seen it and must fetch fresh
-//
-// The versioned file is also referenced from dist/index.html as a meta tag, so
-// there is always a way to confirm what is actually deployed.
+// A per-release copy (manifest-v<version>.json) is also written. It is not
+// needed for normal use - the stable manifest.json is always the one to link -
+// but it gives a guaranteed-fresh URL when you want to confirm a deploy
+// immediately without waiting out the cache.
 //
 // Usage (run after `npm run build`):
 //   node scripts/write-manifest.mjs https://user.github.io/repo
@@ -46,19 +43,17 @@ out.icon = resolveAsset(template.icon);
 
 const body = JSON.stringify(out, null, 2) + '\n';
 
-// Stable URL.
 fs.writeFileSync(path.join(DIST, 'manifest.json'), body);
 
-// Versioned URL: a path the CDN has never cached, so it always serves fresh.
 const version = String(out.version || '0.0.0').replace(/[^A-Za-z0-9._-]/g, '');
-const versionedName = `manifest-v${version}.json`;
-fs.writeFileSync(path.join(DIST, versionedName), body);
+fs.writeFileSync(path.join(DIST, `manifest-v${version}.json`), body);
 
 console.log(`wrote manifest.json (v${version})`);
 console.log(`  background_url: ${out.background_url}`);
 console.log(`  icon:           ${out.icon}`);
-console.log(`wrote ${versionedName} (cache-busting URL for this release)`);
 if (base) {
-  console.log(`\ncache-proof manifest URL for this release:`);
-  console.log(`  ${base}/${versionedName}`);
+  console.log(`\nlink this (always current):`);
+  console.log(`  ${base}/manifest.json`);
+  console.log(`note: GitHub Pages caches for up to 10 min after a deploy.`);
 }
+

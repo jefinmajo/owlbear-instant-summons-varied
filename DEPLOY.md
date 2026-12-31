@@ -69,6 +69,17 @@ root-absolute paths. That class of bug fails quietly: the manifest loads, but th
 background page never registers its tool, so the extension appears installed with
 no sidebar icon.
 
+Note that GitHub Pages caches everything for up to ten minutes
+(`Cache-Control: max-age=600`, not configurable). When checking immediately after
+a deploy, append a cache-busting query string to see the origin's real state:
+
+```
+curl -s "https://<base>/manifest.json?cb=$(date +%s)"
+```
+
+That tells you what the server has. A plain request may still return the previous
+build for a few minutes; that is the CDN, not a failed deploy.
+
 You can also spot-check by hand:
 
 ```
