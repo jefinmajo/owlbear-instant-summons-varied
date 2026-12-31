@@ -2,7 +2,7 @@
 // deployment base, and that no root-absolute asset paths survive the build.
 //
 // This targets the bug where the extension "installed" but showed no sidebar
-// icon: the manifest and tool icons used root-absolute paths ('/dice.svg'),
+// icon: the manifest and tool icons used root-absolute paths ('/arrow-down.svg'),
 // which 404 under a subpath deployment, so Owlbear could not render the tool.
 //
 // Rather than booting the bundled SDK in a browser (which needs a real Owlbear
@@ -69,7 +69,7 @@ check('assetUrl resolves against document.baseURI',
   jsFiles.some(f => fs.readFileSync(path.join(assetsDir, f), 'utf8').includes('baseURI')));
 
 console.log('\n== every icon file ships in dist ==');
-const iconNames = ['circle-question-mark.svg', 'arrow-down.svg', 'dice.svg'];
+const iconNames = ['circle-question-mark.svg', 'arrow-down.svg'];
 for (const icon of iconNames) {
   check(`${icon} present`, fs.existsSync(path.join(DIST, icon)));
 }

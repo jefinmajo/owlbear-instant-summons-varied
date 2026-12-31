@@ -1,13 +1,11 @@
 import OBR from '@owlbear-rodeo/sdk';
-import placeCurrentMonster, { resolveCurrentMonster } from '/src/place-monsters/place-monsters.js';
-import { describeSummon } from '/src/place-monsters/variants.js';
+import placeCurrentMonster from '/src/place-monsters/place-monsters.js';
 import { assetUrl } from '/src/asset-url.js';
 
 const ID = 'dev.pages.instant-summons';
 const toolID = `${ID}/tool`;
 const toolModeID = `${ID}/mode`;
 const toolActionID = `${ID}/action`;
-const rerollActionID = `${ID}/reroll`;
 const popoverID = `${ID}/popover`;
 
 const POPOVER_WIDTH = 420;
@@ -97,84 +95,10 @@ function createChooseMonsterToolAction() {
   });
 }
 
-// The action is always registered, but its behaviour depends on the mode:
-//
-//   'sticky'  - rerolls the "Random once" token and commits it
-//   'random'  - read-only preview of the next summon, no state change
-//   'default' / 'pinned' - nothing to reroll; says so instead of silently
-//               doing nothing or pinning a token behind the GM's back
-function createRerollToolAction() {
-  OBR.tool.createAction({
-    id: rerollActionID,
-    icons: [
-      {
-        icon: assetUrl('dice.svg'),
-        label: 'Reroll Token Art',
-        filter: {
-          activeTools: [toolID],
-        },
-      },
-    ],
-    onClick: rerollOrPreview,
-  });
-}
-
-async function rerollOrPreview() {
-  const metadata = await OBR.tool.getMetadata(toolID);
-  if (!metadata || !metadata.name || !metadata.source || !metadata.size) {
-    OBR.notification.show('No monster selected yet. Pick one with the Choose Monster tool.');
-    return;
-  }
-
-  const mode = metadata.variantMode || 'random';
-
-  if (mode === 'default' || mode === 'pinned') {
-    OBR.notification.show(
-      mode === 'pinned'
-        ? 'This token is pinned. Pick "Random each" or "Random once" to reroll.'
-        : 'Token art is set to always use the default. Switch mode to reroll.',
-      'INFO'
-    );
-    return;
-  }
-
-  if (mode === 'sticky') {
-    // Clear the sticky choice first so the pick below is genuinely new rather
-    // than returning the token already recorded in metadata.
-    await OBR.tool.setMetadata(toolID, { stickyArt: null });
-
-    const resolved = await resolveCurrentMonster();
-    if (!resolved) return;
-
-    const { monster, canonical, option, index } = resolved;
-    await OBR.tool.setMetadata(toolID, {
-      stickyArt: {
-        source: option.source,
-        name: option.name,
-        folder: option.folder || metadata.name
-      }
-    });
-
-    const label = describeSummon(monster.displayName, option, canonical, index);
-    OBR.notification.show(`Now summoning: ${label}`, 'INFO');
-    return;
-  }
-
-  // 'random': preview only. Every summon already rerolls, so changing state
-  // here would be pointless and would silently pin a token.
-  const resolved = await resolveCurrentMonster();
-  if (!resolved) return;
-
-  const { monster, canonical, option, index } = resolved;
-  const label = describeSummon(monster.displayName, option, canonical, index);
-  OBR.notification.show(`Next summon will be: ${label}`, 'INFO');
-}
-
 OBR.onReady(async () => {
   if (await OBR.player.getRole() == 'GM') {
     createInstantSummonsTool();
     createPlaceMonstersToolMode();
     createChooseMonsterToolAction();
-    createRerollToolAction();
   }
 });

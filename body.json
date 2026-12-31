@@ -1,0 +1,10 @@
+{
+  "name": "Varied Summons",
+  "version": "1.2.1",
+  "manifest_version": 1,
+  "author": "Christian Doucette (fork)",
+  "homepage_url": "https://github.com/jefinmajo/owlbear-instant-summons-varied",
+  "background_url": "https://jefinmajo.github.io/owlbear-instant-summons-varied/index.html",
+  "icon": "https://jefinmajo.github.io/owlbear-instant-summons-varied/instant-summons-logo.png",
+  "description": "Instantly summon DnD 5e monster tokens, with alternate art for the same stat block"
+}

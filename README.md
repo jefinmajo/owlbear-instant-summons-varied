@@ -109,8 +109,6 @@ unpin.
 **Include alternate art** adds the variety tier to the pool. It is on by default;
 uncheck it to restrict summoning to official reprints only.
 
-The **Reroll Token Art** tool action reports which token the next summon will use.
-
 The mode is remembered across monster changes, and pinned art is stored per
 monster in the tool metadata, so it survives closing the popover.
 

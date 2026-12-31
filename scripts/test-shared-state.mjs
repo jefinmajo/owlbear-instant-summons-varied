@@ -39,30 +39,17 @@ console.log('\n== bug 1: pinned art reaches the placement path ==');
     '(TMT urls need the monster folder)');
 }
 
-console.log('\n== bug 2: reroll announces what it actually does ==');
+console.log('\n== the reroll action is gone ==');
 {
-  // In 'random' mode the action must be a read-only preview: every summon
-  // already rerolls, so writing state here would silently pin a token.
-  check('reroll does not pin in random mode',
-    !/rerollOrPreview[\s\S]*?'random'[\s\S]{0,600}?variantMode:\s*'pinned'/.test(main),
-    '(pinning on preview makes the action lie about what happens next)');
-
-  // In 'sticky' mode it must commit, or the announced token is not the one used.
-  check('reroll commits a new sticky choice',
-    /rerollOrPreview[\s\S]*?stickyArt:\s*null/.test(main) &&
-    /rerollOrPreview[\s\S]*?stickyArt:\s*\{/.test(main),
-    '(sticky reroll must clear then write the choice)');
-
-  // The clear must happen before resolving, otherwise the pick returns the
-  // same token that is already stored.
-  const clearIdx = main.indexOf("setMetadata(toolID, { stickyArt: null })");
-  const resolveIdx = main.indexOf('resolveCurrentMonster()', clearIdx);
-  check('sticky is cleared before resolving a new pick',
-    clearIdx > -1 && resolveIdx > clearIdx,
-    '(clearing after resolving returns the existing token)');
-
-  check('default/pinned modes explain instead of acting',
-    /mode === 'default' \|\| mode === 'pinned'/.test(main));
+  // It was removed: in 'random' mode every summon already rerolls, and in
+  // 'sticky' mode the mode buttons cover it. Keeping it meant a third control
+  // that duplicated the other two.
+  check('no reroll action registered',
+    !/createRerollToolAction|rerollActionID|rerollOrPreview/.test(main),
+    '(the action was removed for being redundant)');
+  check('only the choose-monster action remains',
+    (main.match(/createAction\(/g) || []).length === 1,
+    `(${(main.match(/createAction\(/g) || []).length} createAction calls)`);
 }
 
 console.log('\n== bug 3: sticky choice is shared, not per-document ==');

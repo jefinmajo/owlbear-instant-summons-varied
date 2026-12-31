@@ -2,7 +2,7 @@
 // 404 under a subpath deployment (GitHub Pages project sites).
 //
 // This exact bug shipped once: the manifest used '/index.html' and the tool
-// icons used '/dice.svg'. Owlbear loaded the manifest, then failed to fetch the
+// icons used '/arrow-down.svg'. Owlbear loaded the manifest, then failed to fetch the
 // background page, so the extension appeared to install but never registered its
 // tool or sidebar icon.
 //
@@ -32,7 +32,8 @@ console.log('\n== source: no root-absolute asset references ==');
   // assetUrl must be imported and used for each icon.
   check('assetUrl imported', /import \{ assetUrl \}/.test(main));
   const uses = (main.match(/assetUrl\(/g) || []).length;
-  check(`assetUrl used for all 5 references (${uses})`, uses >= 5);
+  // Icons for the tool, the mode, and the choose-monster action.
+  check(`assetUrl used for all ${uses} references`, uses >= 3);
 }
 
 console.log('\n== source: data fetches resolve relative to the page ==');
